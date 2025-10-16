@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1" />
+  <title>Block Blast — sederhana</title>
+  <style>
+    :root{--bg:#0f1724;--panel:#0b1220;--card:#0f1724;--text:#e6eef8}
+    html,body{height:100%;margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,Helvetica,Arial,sans-serif;background:linear-gradient(180deg,var(--bg),#071022);color:var(--text)}
+    .wrap{max-width:540px;margin:18px auto;padding:12px}
+    header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+    h1{font-size:18px;margin:0}
+    .controls{display:flex;gap:8px}
+    button{background:#1e293b;color:var(--text);border:0;padding:8px 10px;border-radius:8px;font-weight:600}
+    .panel{background:rgba(255,255,255,0.03);padding:12px;border-radius:12px;box-shadow:0 6px 20px rgba(2,6,23,0.6)}
+    canvas{width:100%;height:auto;border-radius:8px;display:block;background:linear-gradient(180deg,#071826,#05202d)}
+    .info{display:flex;gap:12px;align-items:center;margin-top:10px}
+    .chip{background:rgba(255,255,255,0.03);padding:8px 10px;border-radius:8px;font-weight:600}
+    .hint{margin-top:8px;font-size:13px;opacity:0.9}
+    footer{margin-top:18px;font-size:12px;opacity:0.8}
+    @media (max-width:420px){h1{font-size:16px}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Block Blast — sederhana</h1>
+      <div class="controls">
+        <button id="restart">Mulai Ulang</button>
+        <button id="shuffle">Acak</button>
+      </div>
+    </header>
+
+    <div class="panel">
+      <canvas id="game" width="480" height="600" role="img" aria-label="Permainan Block Blast"></canvas>
+      <div class="info">
+        <div class="chip">Skor: <span id="score">0</span></div>
+        <div class="chip">Sisa blok: <span id="left">0</span></div>
+      </div>
+      <div class="hint">Sentuh / ketuk blok untuk meledakkannya. Ledakan pada grup warna yang terdiri dari minimal 2 blok.</div>
+    </div>
+
+    <footer>Direkayasa untuk perangkat Android &amp; browser mobile. Simpan file ini sebagai <code>block-blast.html</code> dan buka dengan browser.</footer>
+  </div>
+
+<script>
+(() => {
+  const canvas = document.getElementById('game');
+  const ctx = canvas.getContext('2d');
+  let W = canvas.width, H = canvas.height;
+
+  // grid settings
+  const COLS = 8;            // kolom
+  const ROWS = 10;           // baris
+  const PADDING = 10;        // padding canvas
+  let cellW, cellH, gridOffsetX, gridOffsetY;
+
+  const COLORS = ['#f97316','#f43f5e','#06b6d4','#a78bfa','#34d399'];
+  let grid = [];
+  let score = 0;
+
+  const scoreEl = document.getElementById('score');
+  const leftEl = document.getElementById('left');
+
+  // helpers
+  function randColor(){ return COLORS[Math.floor(Math.random()*COLORS.length)]; }
+
+  function resize() {
+    // keep canvas internal resolution fixed but scale CSS for crispness on mobile
+    const DPR = Math.max(1, window.devicePixelRatio || 1);
+    // choose width relative to wrapper but keep aspect ratio similar
+    const containerWidth = Math.min(540, window.innerWidth - 36);
+    const cssWidth = containerWidth;
+    const cssHeight = Math.round((cssWidth * (H / W)));
+
+    canvas.style.width = cssWidth + 'px';
+    canvas.style.height = cssHeight + 'px';
+    canvas.width = Math.round(cssWidth * DPR);
+    canvas.height = Math.round(cssHeight * DPR);
